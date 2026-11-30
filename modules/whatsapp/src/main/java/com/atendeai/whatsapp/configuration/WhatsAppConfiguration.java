@@ -7,6 +7,7 @@ import com.atendeai.whatsapp.application.port.in.ReplyAsAttendant;
 import com.atendeai.whatsapp.application.port.in.ReturnConversationToBot;
 import com.atendeai.whatsapp.application.port.in.SendReply;
 import com.atendeai.whatsapp.application.port.in.TransferToAttendant;
+import com.atendeai.whatsapp.DeliveryMetrics;
 import com.atendeai.whatsapp.application.Pause;
 import com.atendeai.whatsapp.application.port.out.ChannelDirectory;
 import com.atendeai.whatsapp.application.port.out.CustomerCareWindow;
@@ -35,8 +36,12 @@ public class WhatsAppConfiguration {
 
   @Bean
   ReceiveWhatsAppMessage receiveWhatsAppMessage(
-      ChannelDirectory channels, TenantSession session, WhatsAppStore store, WhatsAppEvents events) {
-    return new ReceiveWhatsAppMessageUseCase(channels, session, store, events);
+      ChannelDirectory channels,
+      TenantSession session,
+      WhatsAppStore store,
+      WhatsAppEvents events,
+      DeliveryMetrics metrics) {
+    return new ReceiveWhatsAppMessageUseCase(channels, session, store, events, metrics);
   }
 
   @Bean
@@ -53,8 +58,12 @@ public class WhatsAppConfiguration {
 
   @Bean
   OutboundDelivery outboundDelivery(
-      OutboundLedger ledger, WhatsAppSender sender, CustomerCareWindow window, Pause pause) {
-    return new OutboundDelivery(ledger, sender, window, pause);
+      OutboundLedger ledger,
+      WhatsAppSender sender,
+      CustomerCareWindow window,
+      Pause pause,
+      DeliveryMetrics metrics) {
+    return new OutboundDelivery(ledger, sender, window, pause, metrics);
   }
 
   @Bean
@@ -69,7 +78,8 @@ public class WhatsAppConfiguration {
       ChannelDirectory channels,
       WhatsAppStore store,
       WhatsAppEvents events,
-      OutboundDelivery delivery) {
-    return new TransferToAttendantUseCase(session, channels, store, events, delivery);
+      OutboundDelivery delivery,
+      DeliveryMetrics metrics) {
+    return new TransferToAttendantUseCase(session, channels, store, events, delivery, metrics);
   }
 }

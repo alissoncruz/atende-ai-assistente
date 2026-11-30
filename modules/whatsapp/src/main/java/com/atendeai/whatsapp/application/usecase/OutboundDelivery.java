@@ -1,6 +1,7 @@
 package com.atendeai.whatsapp.application.usecase;
 
 import com.atendeai.shared.TenantId;
+import com.atendeai.whatsapp.DeliveryMetrics;
 import com.atendeai.whatsapp.application.OutboundKey;
 import com.atendeai.whatsapp.application.Pause;
 import com.atendeai.whatsapp.application.SendRejected;
@@ -21,13 +22,19 @@ public final class OutboundDelivery {
   private final WhatsAppSender sender;
   private final CustomerCareWindow window;
   private final Pause pause;
+  private final DeliveryMetrics metrics;
 
   public OutboundDelivery(
-      OutboundLedger ledger, WhatsAppSender sender, CustomerCareWindow window, Pause pause) {
+      OutboundLedger ledger,
+      WhatsAppSender sender,
+      CustomerCareWindow window,
+      Pause pause,
+      DeliveryMetrics metrics) {
     this.ledger = ledger;
     this.sender = sender;
     this.window = window;
     this.pause = pause;
+    this.metrics = metrics;
   }
 
   public boolean deliver(TenantId tenantId, Conversation conversation, String phoneNumberId, String kind, String text) {
@@ -44,6 +51,7 @@ public final class OutboundDelivery {
     for (int attempt = 0; attempt < BACKOFF.length; attempt++) {
       if (!window.open(tenantId, conversation.id())) {
         ledger.markFailed(tenantId, key);
+        metrics.sendFailed(tenantId.value());
         throw new IllegalStateException("fora_da_janela");
       }
       String providerId;
@@ -52,6 +60,7 @@ public final class OutboundDelivery {
       } catch (SendRejected rejected) {
         last = rejected;
         ledger.markFailed(tenantId, key);
+        metrics.sendFailed(tenantId.value());
         if (!rejected.retryable() || attempt == BACKOFF.length - 1) {
           break;
         }
@@ -59,12 +68,14 @@ public final class OutboundDelivery {
         continue;
       } catch (RuntimeException exception) {
         ledger.markFailed(tenantId, key);
+        metrics.sendFailed(tenantId.value());
         throw exception;
       }
       if (providerId != null && !providerId.isBlank()) {
         ledger.remember(tenantId, key, providerId);
       }
       ledger.markSent(tenantId, key, providerId == null ? "" : providerId);
+      metrics.sent(tenantId.value());
       return true;
     }
     throw new IllegalStateException("envio whatsapp falhou", last);

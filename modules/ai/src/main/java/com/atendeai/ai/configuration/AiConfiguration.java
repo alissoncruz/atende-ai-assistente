@@ -7,6 +7,7 @@ import com.atendeai.ai.application.port.out.FaqAdmin;
 import com.atendeai.ai.application.port.out.FaqCatalog;
 import com.atendeai.ai.application.port.out.LanguageModel;
 import com.atendeai.ai.application.port.out.TenantSession;
+import com.atendeai.ai.ModelMetrics;
 import com.atendeai.ai.application.usecase.AnswerMessageUseCase;
 import com.atendeai.ai.application.usecase.ManterFaqUseCase;
 import com.atendeai.whatsapp.RecentTranscript;
@@ -25,9 +26,17 @@ public class AiConfiguration {
       LanguageModel model,
       ChannelReplies replies,
       RecentTranscript transcript,
+      ModelMetrics metrics,
       AiLimits limits) {
     return new AnswerMessageUseCase(
-        session, faqs, model, replies, transcript, limits.getFaqMaxEntries(), limits.getFaqMaxCharacters());
+        session,
+        faqs,
+        model,
+        replies,
+        transcript,
+        metrics,
+        limits.getFaqMaxEntries(),
+        limits.getFaqMaxCharacters());
   }
 
   @Bean

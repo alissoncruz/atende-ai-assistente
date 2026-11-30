@@ -2,6 +2,7 @@ package com.atendeai.whatsapp.application.usecase;
 
 import com.atendeai.shared.TenantId;
 import com.atendeai.whatsapp.ConversationTransferred;
+import com.atendeai.whatsapp.DeliveryMetrics;
 import com.atendeai.whatsapp.HandoffRequested;
 import com.atendeai.whatsapp.application.port.in.ReplyAsAttendant;
 import com.atendeai.whatsapp.application.port.in.ReturnConversationToBot;
@@ -22,22 +23,26 @@ public final class TransferToAttendantUseCase
   private final WhatsAppStore store;
   private final WhatsAppEvents events;
   private final OutboundDelivery delivery;
+  private final DeliveryMetrics metrics;
 
   public TransferToAttendantUseCase(
       TenantSession session,
       ChannelDirectory channels,
       WhatsAppStore store,
       WhatsAppEvents events,
-      OutboundDelivery delivery) {
+      OutboundDelivery delivery,
+      DeliveryMetrics metrics) {
     this.session = session;
     this.channels = channels;
     this.store = store;
     this.events = events;
     this.delivery = delivery;
+    this.metrics = metrics;
   }
 
   @Override
   public void transfer(HandoffRequested handoff) {
+    metrics.handoff(handoff.tenantId());
     TenantId tenantId = TenantId.of(handoff.tenantId());
     Conversation conversation = require(tenantId, handoff.conversationId()).withMode(AttendanceMode.HUMAN);
     session.open(tenantId, () -> store.updateMode(conversation));
