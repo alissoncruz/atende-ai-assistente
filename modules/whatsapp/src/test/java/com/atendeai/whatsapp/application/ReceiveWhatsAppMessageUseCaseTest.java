@@ -77,6 +77,11 @@ class ReceiveWhatsAppMessageUseCaseTest {
     public Optional<TenantId> tenantOf(String phoneNumberId) {
       return known ? Optional.of(tenantId) : Optional.empty();
     }
+
+    @Override
+    public Optional<String> phoneNumberIdOf(TenantId tenantId) {
+      return Optional.of("PHONE");
+    }
   }
 
   private static final class ImmediateSession implements TenantSession {
@@ -104,6 +109,16 @@ class ReceiveWhatsAppMessageUseCaseTest {
     public boolean insertMessage(TenantId tenantId, Conversation conversation, InboundText message) {
       return messages.add(message.metaMessageId());
     }
+
+    @Override
+    public Optional<Conversation> findById(TenantId tenantId, java.util.UUID conversationId) {
+      return Optional.ofNullable(conversation).filter(item -> item.id().equals(conversationId));
+    }
+
+    @Override
+    public void updateMode(Conversation conversation) {
+      this.conversation = conversation;
+    }
   }
 
   private static final class RecordingEvents implements WhatsAppEvents {
@@ -113,5 +128,8 @@ class ReceiveWhatsAppMessageUseCaseTest {
     public void publish(MessageReceived event) {
       published.add(event);
     }
+
+    @Override
+    public void publishTransferred(com.atendeai.whatsapp.ConversationTransferred event) {}
   }
 }

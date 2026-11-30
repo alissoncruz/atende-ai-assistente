@@ -29,6 +29,30 @@ public class JdbcChannelDirectory implements ChannelDirectory {
     return found == null ? Optional.empty() : Optional.of(TenantId.of(found));
   }
 
+  @Override
+  public Optional<String> phoneNumberIdOf(TenantId tenantId) {
+    String phone =
+        session
+            .transactions()
+            .execute(
+                status -> {
+                  session.bindRole();
+                  session
+                      .jdbc()
+                      .queryForObject(
+                          "select set_config('app.tenant_id', ?, true)",
+                          String.class,
+                          tenantId.value().toString());
+                  return session
+                      .jdbc()
+                      .query(
+                          "select phone_number_id from whatsapp_channel where tenant_id = ? limit 1",
+                          rs -> rs.next() ? rs.getString(1) : null,
+                          tenantId.value());
+                });
+    return phone == null || phone.isBlank() ? Optional.empty() : Optional.of(phone);
+  }
+
   private UUID lookup(String phoneNumberId) {
     return session
         .jdbc()

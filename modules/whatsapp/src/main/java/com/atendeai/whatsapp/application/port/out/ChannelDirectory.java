@@ -6,4 +6,6 @@ import java.util.Optional;
 public interface ChannelDirectory {
 
   Optional<TenantId> tenantOf(String phoneNumberId);
+
+  Optional<String> phoneNumberIdOf(TenantId tenantId);
 }
