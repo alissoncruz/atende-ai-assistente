@@ -7,7 +7,9 @@ import com.atendeai.whatsapp.application.port.in.ReplyAsAttendant;
 import com.atendeai.whatsapp.application.port.in.ReturnConversationToBot;
 import com.atendeai.whatsapp.application.port.in.SendReply;
 import com.atendeai.whatsapp.application.port.in.TransferToAttendant;
+import com.atendeai.whatsapp.application.Pause;
 import com.atendeai.whatsapp.application.port.out.ChannelDirectory;
+import com.atendeai.whatsapp.application.port.out.CustomerCareWindow;
 import com.atendeai.whatsapp.application.port.out.OutboundLedger;
 import com.atendeai.whatsapp.application.port.out.TenantSession;
 import com.atendeai.whatsapp.application.port.out.WhatsAppEvents;
@@ -17,6 +19,7 @@ import com.atendeai.whatsapp.application.usecase.OutboundDelivery;
 import com.atendeai.whatsapp.application.usecase.ReceiveWhatsAppMessageUseCase;
 import com.atendeai.whatsapp.application.usecase.SendReplyUseCase;
 import com.atendeai.whatsapp.application.usecase.TransferToAttendantUseCase;
+import java.time.Duration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -37,8 +40,21 @@ public class WhatsAppConfiguration {
   }
 
   @Bean
-  OutboundDelivery outboundDelivery(OutboundLedger ledger, WhatsAppSender sender) {
-    return new OutboundDelivery(ledger, sender);
+  Pause pause() {
+    return (Duration duration) -> {
+      try {
+        Thread.sleep(duration.toMillis());
+      } catch (InterruptedException exception) {
+        Thread.currentThread().interrupt();
+        throw new IllegalStateException("espera interrompida");
+      }
+    };
+  }
+
+  @Bean
+  OutboundDelivery outboundDelivery(
+      OutboundLedger ledger, WhatsAppSender sender, CustomerCareWindow window, Pause pause) {
+    return new OutboundDelivery(ledger, sender, window, pause);
   }
 
   @Bean

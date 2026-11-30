@@ -88,4 +88,16 @@ public class JdbcWhatsAppStore implements WhatsAppStore {
             message.text());
     return inserted == 1;
   }
+
+  @Override
+  public void noteCustomerMessage(TenantId tenantId, UUID conversationId) {
+    jdbc.update(
+        """
+        update whatsapp_conversation
+           set last_customer_message_at = now()
+         where tenant_id = ? and id = ?
+        """,
+        tenantId.value(),
+        conversationId);
+  }
 }

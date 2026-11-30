@@ -2,6 +2,7 @@ package com.atendeai.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -150,6 +151,32 @@ class WhatsAppSendTest {
 
     awaitStatus(tenant, "sent");
     assertThat(CALLS.get()).isGreaterThanOrEqualTo(2);
+  }
+
+  @Test
+  void closedWindowDoesNotSendAndDoesNotBlockTheOtherTenant() throws Exception {
+    String oldPhone = "OLD_" + UUID.randomUUID();
+    TenantId oldTenant = registerTenant.register("Loja Velha");
+    connect(oldTenant, oldPhone);
+    postSigned(payload(oldPhone, "wamid.old." + oldPhone, "5511900000100", "oi"));
+    awaitStatus(oldTenant, "sent");
+    int callsAfterOld = CALLS.get();
+    inSession(
+        oldTenant,
+        () ->
+            jdbc.update(
+                "update whatsapp_conversation set mode = 'human', last_customer_message_at = now() - interval '25 hours'"));
+    assertThatThrownBy(() -> replyAsAttendant.reply(oldTenant, conversationId(oldTenant), "tarde demais"))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessage("fora_da_janela");
+    assertThat(CALLS.get()).isEqualTo(callsAfterOld);
+
+    String freshPhone = "NEW_" + UUID.randomUUID();
+    TenantId freshTenant = registerTenant.register("Loja Nova");
+    connect(freshTenant, freshPhone);
+    postSigned(payload(freshPhone, "wamid.new." + freshPhone, "5511900000101", "oi"));
+    awaitStatus(freshTenant, "sent");
+    assertThat(CALLS.get()).isGreaterThan(callsAfterOld);
   }
 
   @Test

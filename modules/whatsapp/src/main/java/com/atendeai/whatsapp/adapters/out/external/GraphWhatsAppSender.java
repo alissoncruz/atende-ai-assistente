@@ -1,6 +1,7 @@
 package com.atendeai.whatsapp.adapters.out.external;
 
 import com.atendeai.whatsapp.adapters.in.webhook.WhatsAppCredentials;
+import com.atendeai.whatsapp.application.SendRejected;
 import com.atendeai.whatsapp.application.port.out.WhatsAppSender;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,7 +44,8 @@ public class GraphWhatsAppSender implements WhatsAppSender {
             .onStatus(
                 status -> status.isError(),
                 (request, httpResponse) -> {
-                  throw new IllegalStateException("envio whatsapp falhou");
+                  int code = httpResponse.getStatusCode().value();
+                  throw new SendRejected(code == 429 || code >= 500);
                 })
             .body(JsonNode.class);
     if (response == null) {

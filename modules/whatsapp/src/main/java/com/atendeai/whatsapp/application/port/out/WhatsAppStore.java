@@ -14,6 +14,8 @@ public interface WhatsAppStore {
 
   boolean insertMessage(TenantId tenantId, Conversation conversation, InboundText message);
 
+  void noteCustomerMessage(TenantId tenantId, UUID conversationId);
+
   Optional<Conversation> findById(TenantId tenantId, UUID conversationId);
 
   void updateMode(Conversation conversation);
