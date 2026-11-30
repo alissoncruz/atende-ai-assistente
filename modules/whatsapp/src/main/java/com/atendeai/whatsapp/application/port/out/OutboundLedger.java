@@ -5,7 +5,15 @@ import java.util.UUID;
 
 public interface OutboundLedger {
 
-  boolean begin(TenantId tenantId, UUID conversationId, String outboundKey, String text);
+  enum Claim {
+    SEND,
+    ALREADY_ACCEPTED,
+    DONE
+  }
+
+  Claim begin(TenantId tenantId, UUID conversationId, String outboundKey, String text);
+
+  void remember(TenantId tenantId, String outboundKey, String providerMessageId);
 
   void markSent(TenantId tenantId, String outboundKey, String providerMessageId);
 
