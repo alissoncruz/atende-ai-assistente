@@ -41,7 +41,7 @@ class ApiFoundationTest {
           versions.add(result.getString(1));
         }
       }
-      assertThat(versions).containsExactly("1", "2", "3", "4");
+      assertThat(versions).containsExactly("1", "2", "3", "4", "5");
       List<String> tables = new ArrayList<>();
       try (ResultSet result =
           connection.getMetaData().getTables(null, "public", "%", new String[] {"TABLE"})) {
@@ -56,7 +56,9 @@ class ApiFoundationTest {
               "event_publication",
               "whatsapp_channel",
               "whatsapp_conversation",
-              "whatsapp_message");
+              "whatsapp_message",
+              "ai_faq",
+              "ai_settings");
     }
   }
 

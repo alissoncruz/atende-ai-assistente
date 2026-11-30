@@ -97,34 +97,38 @@ class WhatsAppWebhookTest {
 
   @Test
   void storesTheMessageForTheChannelTenantAndIgnoresADuplicate() throws Exception {
+    String phone = "PHONE_A_" + UUID.randomUUID();
     TenantId tenant = registerTenant.register("Canal A");
-    connect(tenant, "PHONE_A");
-    byte[] body = payload("PHONE_A", "wamid.A1", "5511999991111", "Oi");
+    connect(tenant, phone);
+    byte[] body = payload(phone, "wamid.A1." + phone, "5511999991111", "Oi");
 
     postSigned(body);
     postSigned(body);
 
     assertThat(visibleBodies(tenant)).containsExactly("Oi");
-    awaitPublication("wamid.A1");
+    String messageId = "wamid.A1." + phone;
+    awaitPublication(messageId);
     Integer events =
         jdbc.queryForObject(
             "select count(*) from event_publication where serialized_event like ?",
             Integer.class,
-            "%wamid.A1%");
+            "%" + messageId + "%");
     assertThat(events).isEqualTo(1);
 
+    String otherPhone = "PHONE_B_" + UUID.randomUUID();
     TenantId other = registerTenant.register("Canal B");
-    connect(other, "PHONE_B");
+    connect(other, otherPhone);
     assertThat(visibleBodies(other)).isEmpty();
-    assertThat(visiblePhones(other)).containsExactly("PHONE_B");
+    assertThat(visiblePhones(other)).containsExactly(otherPhone);
   }
 
   @Test
   void humanModeStoresWithoutANewEvent() throws Exception {
+    String phone = "PHONE_H_" + UUID.randomUUID();
     TenantId tenant = registerTenant.register("Canal Humano");
-    connect(tenant, "PHONE_H");
-    postSigned(payload("PHONE_H", "wamid.H1", "5511888882222", "primeiro"));
-    awaitPublication("wamid.H1");
+    connect(tenant, phone);
+    postSigned(payload(phone, "wamid.H1." + phone, "5511888882222", "primeiro"));
+    awaitPublication("wamid.H1." + phone);
     inSession(
         tenant,
         () ->
@@ -132,14 +136,14 @@ class WhatsAppWebhookTest {
                 "update whatsapp_conversation set mode = 'human' where tenant_id = ?",
                 tenant.value()));
 
-    postSigned(payload("PHONE_H", "wamid.H2", "5511888882222", "segundo"));
+    postSigned(payload(phone, "wamid.H2." + phone, "5511888882222", "segundo"));
 
     assertThat(visibleBodies(tenant)).containsExactlyInAnyOrder("primeiro", "segundo");
     Integer second =
         jdbc.queryForObject(
             "select count(*) from event_publication where serialized_event like ?",
             Integer.class,
-            "%wamid.H2%");
+            "%wamid.H2." + phone + "%");
     assertThat(second).isZero();
   }
 
