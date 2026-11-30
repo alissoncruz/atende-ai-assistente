@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: atendeai
+          POSTGRES_USER: atendeai
+          POSTGRES_PASSWORD: atendeai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U atendeai -d atendeai"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/atendeai
+      SPRING_DATASOURCE_USERNAME: atendeai
+      SPRING_DATASOURCE_PASSWORD: atendeai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Verificar build e testes
+        run: mvn -B verify
