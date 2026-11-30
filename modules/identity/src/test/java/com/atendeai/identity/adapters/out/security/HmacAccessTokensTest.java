@@ -3,7 +3,7 @@ package com.atendeai.identity.adapters.out.security;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.atendeai.identity.domain.InvalidAccessToken;
+import com.atendeai.shared.InvalidAccessToken;
 import com.atendeai.shared.TenantId;
 import java.time.Clock;
 import java.time.Duration;

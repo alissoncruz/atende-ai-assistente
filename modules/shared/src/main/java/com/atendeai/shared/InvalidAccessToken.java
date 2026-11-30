@@ -1,4 +1,4 @@
-package com.atendeai.identity.domain;
+package com.atendeai.shared;
 
 public final class InvalidAccessToken extends RuntimeException {
 
