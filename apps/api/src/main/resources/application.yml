@@ -7,6 +7,14 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:atendeai}
   flyway:
     enabled: true
+    locations:
+      - classpath:db/migration
+      - classpath:db/identity
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: true
 
 management:
   endpoints:
