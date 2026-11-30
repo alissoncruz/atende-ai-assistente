@@ -74,6 +74,30 @@ class AiReplyTest {
   }
 
   @Test
+  void recentHistoryReachesOnlyThatTenantsModel() throws Exception {
+    String phone = "HIST_" + UUID.randomUUID();
+    TenantId tenant = registerTenant.register("Loja Hist");
+    connect(tenant, phone);
+    String otherPhone = "HISTB_" + UUID.randomUUID();
+    TenantId other = registerTenant.register("Loja Hist B");
+    connect(other, otherPhone);
+
+    postSigned(payload(phone, "wamid.h1." + phone, "5511888000001", "primeiro assunto"));
+    await().atMost(Duration.ofSeconds(5)).until(model::called);
+    model.reset();
+    postSigned(payload(otherPhone, "wamid.h2." + otherPhone, "5511888000002", "segredo-alheio"));
+    await().atMost(Duration.ofSeconds(5)).until(model::called);
+    model.reset();
+    postSigned(payload(phone, "wamid.h3." + phone, "5511888000001", "segundo assunto"));
+    await().atMost(Duration.ofSeconds(5)).until(model::called);
+
+    assertThat(model.lastUserText())
+        .contains("primeiro assunto")
+        .contains("segundo assunto")
+        .doesNotContain("segredo-alheio");
+  }
+
+  @Test
   void handoffSkipsTheModelAndFailureUsesFallback() throws Exception {
     String phone = "PHONE_FB_" + UUID.randomUUID();
     TenantId tenant = registerTenant.register("Loja Fallback");

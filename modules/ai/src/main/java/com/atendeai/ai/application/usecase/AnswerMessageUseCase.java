@@ -12,7 +12,9 @@ import com.atendeai.ai.domain.model.ReplyDecision;
 import com.atendeai.shared.TenantId;
 import com.atendeai.whatsapp.HandoffRequested;
 import com.atendeai.whatsapp.MessageReceived;
+import com.atendeai.whatsapp.RecentTranscript;
 import com.atendeai.whatsapp.ReplyRequested;
+import java.util.List;
 
 public final class AnswerMessageUseCase implements AnswerMessage {
 
@@ -20,6 +22,7 @@ public final class AnswerMessageUseCase implements AnswerMessage {
   private final FaqCatalog faqs;
   private final LanguageModel model;
   private final ChannelReplies replies;
+  private final RecentTranscript transcript;
   private final int maxEntries;
   private final int maxCharacters;
 
@@ -28,12 +31,14 @@ public final class AnswerMessageUseCase implements AnswerMessage {
       FaqCatalog faqs,
       LanguageModel model,
       ChannelReplies replies,
+      RecentTranscript transcript,
       int maxEntries,
       int maxCharacters) {
     this.session = session;
     this.faqs = faqs;
     this.model = model;
     this.replies = replies;
+    this.transcript = transcript;
     this.maxEntries = maxEntries;
     this.maxCharacters = maxCharacters;
   }
@@ -55,9 +60,12 @@ public final class AnswerMessageUseCase implements AnswerMessage {
 
   private void replyFromModel(TenantId tenantId, MessageReceived message) {
     String instructions = FaqPrompt.instructions(faqs.list(tenantId), maxEntries, maxCharacters);
+    List<String> history =
+        transcript.latest(message.tenantId(), message.conversationId(), 10, maxCharacters);
+    String userText = history.isEmpty() ? message.text() : String.join("\n", history);
     ModelAnswer modelAnswer;
     try {
-      modelAnswer = model.answer(new ModelPrompt(instructions, message.text()));
+      modelAnswer = model.answer(new ModelPrompt(instructions, userText));
     } catch (RuntimeException exception) {
       modelAnswer = ModelAnswer.unknown();
     }

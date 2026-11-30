@@ -14,11 +14,13 @@ public class FakeLanguageModel implements LanguageModel {
 
   private final AtomicBoolean called = new AtomicBoolean();
   private final AtomicReference<String> lastInstructions = new AtomicReference<>();
+  private final AtomicReference<String> lastUserText = new AtomicReference<>();
 
   @Override
   public ModelAnswer answer(ModelPrompt prompt) {
     called.set(true);
     lastInstructions.set(prompt.instructions());
+    lastUserText.set(prompt.userText());
     if (prompt.userText().contains("FALHA")) {
       throw new IllegalStateException("modelo indisponivel");
     }
@@ -36,8 +38,13 @@ public class FakeLanguageModel implements LanguageModel {
     return lastInstructions.get();
   }
 
+  public String lastUserText() {
+    return lastUserText.get();
+  }
+
   public void reset() {
     called.set(false);
     lastInstructions.set(null);
+    lastUserText.set(null);
   }
 }

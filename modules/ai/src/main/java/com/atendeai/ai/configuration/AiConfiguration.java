@@ -6,6 +6,7 @@ import com.atendeai.ai.application.port.out.FaqCatalog;
 import com.atendeai.ai.application.port.out.LanguageModel;
 import com.atendeai.ai.application.port.out.TenantSession;
 import com.atendeai.ai.application.usecase.AnswerMessageUseCase;
+import com.atendeai.whatsapp.RecentTranscript;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,8 +21,9 @@ public class AiConfiguration {
       FaqCatalog faqs,
       LanguageModel model,
       ChannelReplies replies,
+      RecentTranscript transcript,
       AiLimits limits) {
     return new AnswerMessageUseCase(
-        session, faqs, model, replies, limits.getFaqMaxEntries(), limits.getFaqMaxCharacters());
+        session, faqs, model, replies, transcript, limits.getFaqMaxEntries(), limits.getFaqMaxCharacters());
   }
 }
