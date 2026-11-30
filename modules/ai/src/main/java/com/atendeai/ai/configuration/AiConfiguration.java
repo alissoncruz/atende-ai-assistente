@@ -1,0 +1,27 @@
+package com.atendeai.ai.configuration;
+
+import com.atendeai.ai.application.port.in.AnswerMessage;
+import com.atendeai.ai.application.port.out.ChannelReplies;
+import com.atendeai.ai.application.port.out.FaqCatalog;
+import com.atendeai.ai.application.port.out.LanguageModel;
+import com.atendeai.ai.application.port.out.TenantSession;
+import com.atendeai.ai.application.usecase.AnswerMessageUseCase;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@EnableConfigurationProperties(AiLimits.class)
+public class AiConfiguration {
+
+  @Bean
+  AnswerMessage answerMessage(
+      TenantSession session,
+      FaqCatalog faqs,
+      LanguageModel model,
+      ChannelReplies replies,
+      AiLimits limits) {
+    return new AnswerMessageUseCase(
+        session, faqs, model, replies, limits.getFaqMaxEntries(), limits.getFaqMaxCharacters());
+  }
+}

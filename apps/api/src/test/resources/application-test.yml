@@ -5,3 +5,18 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD}
   main:
     banner-mode: off
+  ai:
+    model:
+      chat: none
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        transcription: none
+        speech: none
+atendeai:
+  ai:
+    mode: fake
+whatsapp:
+  app-secret: test-app-secret
+  verify-token: test-verify-token
