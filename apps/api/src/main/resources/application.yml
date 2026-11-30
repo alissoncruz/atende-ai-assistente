@@ -10,6 +10,10 @@ spring:
     locations:
       - classpath:db/migration
       - classpath:db/identity
+      - classpath:db/whatsapp
+whatsapp:
+  app-secret: ${WHATSAPP_APP_SECRET:}
+  verify-token: ${WHATSAPP_VERIFY_TOKEN:}
   modulith:
     events:
       jdbc:
