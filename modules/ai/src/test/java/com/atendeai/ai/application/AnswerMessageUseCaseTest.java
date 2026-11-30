@@ -14,6 +14,7 @@ import com.atendeai.ai.domain.model.ReplyDecision;
 import com.atendeai.shared.TenantId;
 import com.atendeai.whatsapp.HandoffRequested;
 import com.atendeai.whatsapp.MessageReceived;
+import com.atendeai.whatsapp.RecentTranscript;
 import com.atendeai.whatsapp.ReplyRequested;
 import java.util.List;
 import java.util.UUID;
@@ -26,7 +27,8 @@ class AnswerMessageUseCaseTest {
   private final RecordingModel model = new RecordingModel();
   private final RecordingReplies replies = new RecordingReplies();
   private final AnswerMessageUseCase useCase =
-      new AnswerMessageUseCase(new ImmediateSession(), new StaticFaqs(), model, replies, 20, 4000);
+      new AnswerMessageUseCase(
+          new ImmediateSession(), new StaticFaqs(), model, replies, new FixedTranscript(), 20, 4000);
 
   @Test
   void handoffDoesNotCallTheModel() {
@@ -59,6 +61,7 @@ class AnswerMessageUseCaseTest {
     useCase.answer(message("horario"));
     assertThat(replies.reply.text()).isEqualTo("das 9 as 18");
     assertThat(model.lastInstructions).contains("horario");
+    assertThat(model.lastUserText).contains("cliente: horario");
   }
 
   private MessageReceived message(String text) {
@@ -90,15 +93,24 @@ class AnswerMessageUseCaseTest {
     private boolean known = true;
     private String answer = "ok";
     private String lastInstructions;
+    private String lastUserText;
 
     @Override
     public ModelAnswer answer(ModelPrompt prompt) {
       called = true;
       lastInstructions = prompt.instructions();
+      lastUserText = prompt.userText();
       if (fail) {
         throw new IllegalStateException("modelo indisponivel");
       }
       return known ? ModelAnswer.known(answer) : ModelAnswer.unknown();
+    }
+  }
+
+  private final class FixedTranscript implements RecentTranscript {
+    @Override
+    public List<String> latest(UUID tenantId, UUID conversationId, int maxMessages, int maxCharacters) {
+      return List.of("cliente: " + "horario");
     }
   }
 
