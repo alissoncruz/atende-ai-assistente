@@ -2,7 +2,7 @@
 
 Data: 2026-11-30
 Repositório: produto
-Status: proposto
+Status: aceito
 
 ## Objetivo
 
