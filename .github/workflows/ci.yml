@@ -35,3 +35,10 @@ jobs:
           cache: maven
       - name: Verificar build e testes
         run: mvn -B verify
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir a imagem sem publicar
+        run: docker build -t atendeai-api:ci .
