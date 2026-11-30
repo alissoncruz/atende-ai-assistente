@@ -36,6 +36,13 @@ public final class Conversation {
     return mode == AttendanceMode.BOT;
   }
 
+  public Conversation withMode(AttendanceMode mode) {
+    if (mode == null) {
+      throw new IllegalArgumentException("modo de atendimento ausente");
+    }
+    return new Conversation(id, tenantId, customerWaId, mode);
+  }
+
   public UUID id() {
     return id;
   }

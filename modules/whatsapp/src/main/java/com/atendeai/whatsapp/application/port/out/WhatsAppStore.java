@@ -4,6 +4,7 @@ import com.atendeai.shared.TenantId;
 import com.atendeai.whatsapp.domain.model.Conversation;
 import com.atendeai.whatsapp.domain.model.InboundText;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface WhatsAppStore {
 
@@ -12,4 +13,8 @@ public interface WhatsAppStore {
   void saveConversation(Conversation conversation);
 
   boolean insertMessage(TenantId tenantId, Conversation conversation, InboundText message);
+
+  Optional<Conversation> findById(TenantId tenantId, UUID conversationId);
+
+  void updateMode(Conversation conversation);
 }

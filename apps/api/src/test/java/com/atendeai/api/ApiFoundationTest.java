@@ -41,7 +41,7 @@ class ApiFoundationTest {
           versions.add(result.getString(1));
         }
       }
-      assertThat(versions).containsExactly("1", "2", "3", "4", "5");
+      assertThat(versions).containsExactly("1", "2", "3", "4", "5", "6");
       List<String> tables = new ArrayList<>();
       try (ResultSet result =
           connection.getMetaData().getTables(null, "public", "%", new String[] {"TABLE"})) {

@@ -18,6 +18,11 @@ spring:
       - classpath:db/identity
       - classpath:db/whatsapp
       - classpath:db/ai
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: true
 atendeai:
   ai:
     faq-max-entries: 20
@@ -25,11 +30,8 @@ atendeai:
 whatsapp:
   app-secret: ${WHATSAPP_APP_SECRET:}
   verify-token: ${WHATSAPP_VERIFY_TOKEN:}
-  modulith:
-    events:
-      jdbc:
-        schema-initialization:
-          enabled: true
+  access-token: ${WHATSAPP_ACCESS_TOKEN:}
+  graph-base-url: ${WHATSAPP_GRAPH_BASE_URL:https://graph.facebook.com/v21.0}
 
 management:
   endpoints:

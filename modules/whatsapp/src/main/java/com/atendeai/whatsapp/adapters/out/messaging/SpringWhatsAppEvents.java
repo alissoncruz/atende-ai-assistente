@@ -1,5 +1,6 @@
 package com.atendeai.whatsapp.adapters.out.messaging;
 
+import com.atendeai.whatsapp.ConversationTransferred;
 import com.atendeai.whatsapp.MessageReceived;
 import com.atendeai.whatsapp.application.port.out.WhatsAppEvents;
 import org.springframework.context.ApplicationEventPublisher;
@@ -16,6 +17,11 @@ public class SpringWhatsAppEvents implements WhatsAppEvents {
 
   @Override
   public void publish(MessageReceived event) {
+    publisher.publishEvent(event);
+  }
+
+  @Override
+  public void publishTransferred(ConversationTransferred event) {
     publisher.publishEvent(event);
   }
 }

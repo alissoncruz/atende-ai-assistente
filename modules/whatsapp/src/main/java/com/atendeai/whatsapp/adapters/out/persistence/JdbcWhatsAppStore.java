@@ -39,6 +39,34 @@ public class JdbcWhatsAppStore implements WhatsAppStore {
   }
 
   @Override
+  public Optional<Conversation> findById(TenantId tenantId, UUID conversationId) {
+    return jdbc.query(
+        "select id, customer_wa_id, mode from whatsapp_conversation where tenant_id = ? and id = ?",
+        rs -> {
+          if (!rs.next()) {
+            return Optional.empty();
+          }
+          return Optional.of(
+              Conversation.restore(
+                  rs.getObject("id", UUID.class),
+                  tenantId,
+                  rs.getString("customer_wa_id"),
+                  AttendanceMode.fromStored(rs.getString("mode"))));
+        },
+        tenantId.value(),
+        conversationId);
+  }
+
+  @Override
+  public void updateMode(Conversation conversation) {
+    jdbc.update(
+        "update whatsapp_conversation set mode = ? where tenant_id = ? and id = ?",
+        conversation.mode().stored(),
+        conversation.tenantId().value(),
+        conversation.id());
+  }
+
+  @Override
   public void saveConversation(Conversation conversation) {
     jdbc.update(
         "insert into whatsapp_conversation (id, tenant_id, customer_wa_id, mode) values (?, ?, ?, ?) on conflict (tenant_id, customer_wa_id) do nothing",
