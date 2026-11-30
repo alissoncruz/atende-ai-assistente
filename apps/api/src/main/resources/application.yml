@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: atendeai
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/atendeai}
+    username: ${SPRING_DATASOURCE_USERNAME:atendeai}
+    password: ${SPRING_DATASOURCE_PASSWORD:atendeai}
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+server:
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+
+logging:
+  structured:
+    format:
+      console: ecs

@@ -1,0 +1,1 @@
+-- Fundação: abre o histórico do Flyway. Sem tabela de negócio.
