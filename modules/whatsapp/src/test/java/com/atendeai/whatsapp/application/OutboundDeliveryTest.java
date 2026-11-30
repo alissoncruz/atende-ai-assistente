@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.atendeai.shared.TenantId;
+import com.atendeai.whatsapp.DeliveryMetrics;
 import com.atendeai.whatsapp.application.SendRejected;
 import com.atendeai.whatsapp.application.port.out.CustomerCareWindow;
 import com.atendeai.whatsapp.application.port.out.OutboundLedger;
@@ -107,7 +108,21 @@ class OutboundDeliveryTest {
   private static OutboundDelivery delivery(
       MemoryLedger ledger, WhatsAppSender sender, boolean open, List<Duration> waits) {
     CustomerCareWindow window = (tenantId, conversationId) -> open;
-    return new OutboundDelivery(ledger, sender, window, waits::add);
+    DeliveryMetrics metrics =
+        new DeliveryMetrics() {
+          @Override
+          public void received(UUID tenantId) {}
+
+          @Override
+          public void sent(UUID tenantId) {}
+
+          @Override
+          public void sendFailed(UUID tenantId) {}
+
+          @Override
+          public void handoff(UUID tenantId) {}
+        };
+    return new OutboundDelivery(ledger, sender, window, waits::add, metrics);
   }
 
   private static final class MemoryLedger implements OutboundLedger {

@@ -3,6 +3,7 @@ package com.atendeai.whatsapp.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.atendeai.shared.TenantId;
+import com.atendeai.whatsapp.DeliveryMetrics;
 import com.atendeai.whatsapp.MessageReceived;
 import com.atendeai.whatsapp.application.port.in.ReceiveOutcome;
 import com.atendeai.whatsapp.application.port.out.ChannelDirectory;
@@ -30,7 +31,7 @@ class ReceiveWhatsAppMessageUseCaseTest {
   private final RecordingStore store = new RecordingStore();
   private final RecordingEvents events = new RecordingEvents();
   private final ReceiveWhatsAppMessageUseCase useCase =
-      new ReceiveWhatsAppMessageUseCase(channels, new ImmediateSession(), store, events);
+      new ReceiveWhatsAppMessageUseCase(channels, new ImmediateSession(), store, events, new NoMetrics());
 
   @Test
   void unknownChannelDoesNotStore() {
@@ -83,6 +84,20 @@ class ReceiveWhatsAppMessageUseCaseTest {
     public Optional<String> phoneNumberIdOf(TenantId tenantId) {
       return Optional.of("PHONE");
     }
+  }
+
+  private static final class NoMetrics implements DeliveryMetrics {
+    @Override
+    public void received(java.util.UUID tenantId) {}
+
+    @Override
+    public void sent(java.util.UUID tenantId) {}
+
+    @Override
+    public void sendFailed(java.util.UUID tenantId) {}
+
+    @Override
+    public void handoff(java.util.UUID tenantId) {}
   }
 
   private static final class ImmediateSession implements TenantSession {

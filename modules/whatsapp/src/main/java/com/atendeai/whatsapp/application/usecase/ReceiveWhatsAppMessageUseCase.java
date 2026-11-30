@@ -1,6 +1,7 @@
 package com.atendeai.whatsapp.application.usecase;
 
 import com.atendeai.shared.TenantId;
+import com.atendeai.whatsapp.DeliveryMetrics;
 import com.atendeai.whatsapp.MessageReceived;
 import com.atendeai.whatsapp.application.port.in.ReceiveOutcome;
 import com.atendeai.whatsapp.application.port.in.ReceiveWhatsAppMessage;
@@ -20,13 +21,19 @@ public final class ReceiveWhatsAppMessageUseCase implements ReceiveWhatsAppMessa
   private final TenantSession session;
   private final WhatsAppStore store;
   private final WhatsAppEvents events;
+  private final DeliveryMetrics metrics;
 
   public ReceiveWhatsAppMessageUseCase(
-      ChannelDirectory channels, TenantSession session, WhatsAppStore store, WhatsAppEvents events) {
+      ChannelDirectory channels,
+      TenantSession session,
+      WhatsAppStore store,
+      WhatsAppEvents events,
+      DeliveryMetrics metrics) {
     this.channels = channels;
     this.session = session;
     this.store = store;
     this.events = events;
+    this.metrics = metrics;
   }
 
   @Override
@@ -52,6 +59,7 @@ public final class ReceiveWhatsAppMessageUseCase implements ReceiveWhatsAppMessa
       return ReceiveOutcome.DUPLICATE;
     }
     store.noteCustomerMessage(tenantId, conversation.id());
+    metrics.received(tenantId.value());
     if (!conversation.notifiesBot()) {
       return ReceiveOutcome.STORED;
     }

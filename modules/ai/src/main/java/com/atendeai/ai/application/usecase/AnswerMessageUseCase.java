@@ -7,6 +7,7 @@ import com.atendeai.ai.application.port.out.LanguageModel;
 import com.atendeai.ai.application.port.out.ModelAnswer;
 import com.atendeai.ai.application.port.out.ModelPrompt;
 import com.atendeai.ai.application.port.out.TenantSession;
+import com.atendeai.ai.ModelMetrics;
 import com.atendeai.ai.domain.model.FaqPrompt;
 import com.atendeai.ai.domain.model.ReplyDecision;
 import com.atendeai.shared.TenantId;
@@ -23,6 +24,7 @@ public final class AnswerMessageUseCase implements AnswerMessage {
   private final LanguageModel model;
   private final ChannelReplies replies;
   private final RecentTranscript transcript;
+  private final ModelMetrics metrics;
   private final int maxEntries;
   private final int maxCharacters;
 
@@ -32,6 +34,7 @@ public final class AnswerMessageUseCase implements AnswerMessage {
       LanguageModel model,
       ChannelReplies replies,
       RecentTranscript transcript,
+      ModelMetrics metrics,
       int maxEntries,
       int maxCharacters) {
     this.session = session;
@@ -39,6 +42,7 @@ public final class AnswerMessageUseCase implements AnswerMessage {
     this.model = model;
     this.replies = replies;
     this.transcript = transcript;
+    this.metrics = metrics;
     this.maxEntries = maxEntries;
     this.maxCharacters = maxCharacters;
   }
@@ -64,10 +68,13 @@ public final class AnswerMessageUseCase implements AnswerMessage {
         transcript.latest(message.tenantId(), message.conversationId(), 10, maxCharacters);
     String userText = history.isEmpty() ? message.text() : String.join("\n", history);
     ModelAnswer modelAnswer;
+    long started = System.nanoTime();
     try {
       modelAnswer = model.answer(new ModelPrompt(instructions, userText));
     } catch (RuntimeException exception) {
       modelAnswer = ModelAnswer.unknown();
+    } finally {
+      metrics.record(message.tenantId(), System.nanoTime() - started);
     }
     ReplyDecision decision = ReplyDecision.fromModel(modelAnswer.known(), modelAnswer.text(), faqs.fallbackText(tenantId));
     replies.reply(new ReplyRequested(message.tenantId(), message.conversationId(), decision.text()));

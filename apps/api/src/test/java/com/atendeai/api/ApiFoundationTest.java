@@ -78,4 +78,9 @@ class ApiFoundationTest {
         .andExpect(status().isOk())
         .andExpect(header().exists(CorrelationIdFilter.HEADER));
   }
+
+  @Test
+  void metricsStayOffThePublicActuator() throws Exception {
+    mockMvc.perform(get("/actuator/metrics")).andExpect(status().isNotFound());
+  }
 }

@@ -28,7 +28,14 @@ class AnswerMessageUseCaseTest {
   private final RecordingReplies replies = new RecordingReplies();
   private final AnswerMessageUseCase useCase =
       new AnswerMessageUseCase(
-          new ImmediateSession(), new StaticFaqs(), model, replies, new FixedTranscript(), 20, 4000);
+          new ImmediateSession(),
+          new StaticFaqs(),
+          model,
+          replies,
+          new FixedTranscript(),
+          (tenantId, nanos) -> {},
+          20,
+          4000);
 
   @Test
   void handoffDoesNotCallTheModel() {
