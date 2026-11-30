@@ -1,6 +1,5 @@
-package com.atendeai.identity.application.port.out;
+package com.atendeai.shared;
 
-import com.atendeai.shared.TenantId;
 import java.util.UUID;
 
 public interface AccessTokenReader {

@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.atendeai.identity.adapters.in.http.AuthController;
 import com.atendeai.identity.adapters.out.persistence.JdbcTenantSession;
-import com.atendeai.identity.application.port.out.AccessTokenReader;
+import com.atendeai.shared.AccessTokenReader;
 import com.atendeai.shared.TenantId;
 import java.util.List;
 import java.util.UUID;

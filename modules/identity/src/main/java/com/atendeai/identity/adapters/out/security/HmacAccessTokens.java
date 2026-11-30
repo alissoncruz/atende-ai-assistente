@@ -1,8 +1,8 @@
 package com.atendeai.identity.adapters.out.security;
 
 import com.atendeai.identity.application.port.out.AccessTokenIssuer;
-import com.atendeai.identity.application.port.out.AccessTokenReader;
-import com.atendeai.identity.domain.InvalidAccessToken;
+import com.atendeai.shared.AccessTokenReader;
+import com.atendeai.shared.InvalidAccessToken;
 import com.atendeai.shared.TenantId;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
