@@ -41,7 +41,7 @@ class ApiFoundationTest {
           versions.add(result.getString(1));
         }
       }
-      assertThat(versions).containsExactly("1", "2", "3");
+      assertThat(versions).containsExactly("1", "2", "3", "4");
       List<String> tables = new ArrayList<>();
       try (ResultSet result =
           connection.getMetaData().getTables(null, "public", "%", new String[] {"TABLE"})) {
@@ -50,7 +50,13 @@ class ApiFoundationTest {
         }
       }
       assertThat(tables)
-          .containsExactlyInAnyOrder("flyway_schema_history", "identity_tenant", "event_publication");
+          .containsExactlyInAnyOrder(
+              "flyway_schema_history",
+              "identity_tenant",
+              "event_publication",
+              "whatsapp_channel",
+              "whatsapp_conversation",
+              "whatsapp_message");
     }
   }
 
