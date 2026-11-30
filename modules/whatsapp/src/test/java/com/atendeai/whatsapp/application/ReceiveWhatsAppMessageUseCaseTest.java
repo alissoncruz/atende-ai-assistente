@@ -14,6 +14,7 @@ import com.atendeai.whatsapp.domain.model.AttendanceMode;
 import com.atendeai.whatsapp.domain.model.Conversation;
 import com.atendeai.whatsapp.domain.model.InboundNotice;
 import com.atendeai.whatsapp.domain.model.InboundText;
+import com.atendeai.whatsapp.domain.model.StoredLine;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -121,6 +122,16 @@ class ReceiveWhatsAppMessageUseCaseTest {
     @Override
     public void updateMode(Conversation conversation) {
       this.conversation = conversation;
+    }
+
+    @Override
+    public java.util.List<Conversation> list(TenantId tenantId) {
+      return conversation == null ? java.util.List.of() : java.util.List.of(conversation);
+    }
+
+    @Override
+    public java.util.List<StoredLine> history(TenantId tenantId, UUID conversationId) {
+      return java.util.List.of();
     }
   }
 

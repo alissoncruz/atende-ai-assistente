@@ -5,6 +5,8 @@ import com.atendeai.whatsapp.application.port.out.WhatsAppStore;
 import com.atendeai.whatsapp.domain.model.AttendanceMode;
 import com.atendeai.whatsapp.domain.model.Conversation;
 import com.atendeai.whatsapp.domain.model.InboundText;
+import com.atendeai.whatsapp.domain.model.StoredLine;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -87,6 +89,33 @@ public class JdbcWhatsAppStore implements WhatsAppStore {
             message.metaMessageId(),
             message.text());
     return inserted == 1;
+  }
+
+  @Override
+  public List<Conversation> list(TenantId tenantId) {
+    return jdbc.query(
+        "select id, customer_wa_id, mode from whatsapp_conversation where tenant_id = ? order by customer_wa_id",
+        (rs, row) ->
+            Conversation.restore(
+                rs.getObject("id", UUID.class),
+                tenantId,
+                rs.getString("customer_wa_id"),
+                AttendanceMode.fromStored(rs.getString("mode"))),
+        tenantId.value());
+  }
+
+  @Override
+  public List<StoredLine> history(TenantId tenantId, UUID conversationId) {
+    return jdbc.query(
+        """
+        select direction, body
+          from whatsapp_message
+         where tenant_id = ? and conversation_id = ?
+         order by created_at, id
+        """,
+        (rs, row) -> new StoredLine(rs.getString("direction"), rs.getString("body")),
+        tenantId.value(),
+        conversationId);
   }
 
   @Override

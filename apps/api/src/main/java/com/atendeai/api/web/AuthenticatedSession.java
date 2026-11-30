@@ -1,6 +1,7 @@
 package com.atendeai.api.web;
 
 import com.atendeai.shared.AccessTokenReader;
+import com.atendeai.shared.CurrentTenant;
 import com.atendeai.shared.InvalidAccessToken;
 import com.atendeai.shared.TenantId;
 import java.util.function.Supplier;
@@ -12,7 +13,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Component
-public class AuthenticatedSession {
+public class AuthenticatedSession implements CurrentTenant {
 
   private final JdbcTemplate jdbc;
   private final TransactionTemplate transactions;
@@ -23,6 +24,11 @@ public class AuthenticatedSession {
   }
 
   public TenantId tenantId() {
+    return require();
+  }
+
+  @Override
+  public TenantId require() {
     return owner().tenantId();
   }
 
