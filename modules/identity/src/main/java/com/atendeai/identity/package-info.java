@@ -1,4 +1,4 @@
 /**
- * Identidade, acesso e tenant. Sem regra de negócio nesta fase.
+ * Identidade, acesso e tenant.
  */
 package com.atendeai.identity;

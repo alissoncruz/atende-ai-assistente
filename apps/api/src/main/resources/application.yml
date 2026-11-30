@@ -24,6 +24,9 @@ spring:
         schema-initialization:
           enabled: true
 atendeai:
+  jwt:
+    secret: ${JWT_SECRET:}
+    ttl-minutes: 60
   ai:
     faq-max-entries: 20
     faq-max-characters: 4000
