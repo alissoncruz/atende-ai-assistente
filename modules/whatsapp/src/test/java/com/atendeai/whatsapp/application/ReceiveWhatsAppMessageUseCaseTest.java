@@ -111,6 +111,9 @@ class ReceiveWhatsAppMessageUseCaseTest {
     }
 
     @Override
+    public void noteCustomerMessage(TenantId tenantId, UUID conversationId) {}
+
+    @Override
     public Optional<Conversation> findById(TenantId tenantId, java.util.UUID conversationId) {
       return Optional.ofNullable(conversation).filter(item -> item.id().equals(conversationId));
     }

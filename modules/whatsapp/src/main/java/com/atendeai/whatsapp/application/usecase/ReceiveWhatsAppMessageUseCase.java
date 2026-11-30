@@ -51,6 +51,7 @@ public final class ReceiveWhatsAppMessageUseCase implements ReceiveWhatsAppMessa
     if (!inserted) {
       return ReceiveOutcome.DUPLICATE;
     }
+    store.noteCustomerMessage(tenantId, conversation.id());
     if (!conversation.notifiesBot()) {
       return ReceiveOutcome.STORED;
     }
