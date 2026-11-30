@@ -30,15 +30,18 @@ class ApiFoundationTest {
   private MockMvc mockMvc;
 
   @Test
-  void flywayBaselineHasNoBusinessTable() throws Exception {
+  void flywayKeepsBaselineAndKnownTables() throws Exception {
     try (Connection connection = dataSource.getConnection()) {
+      List<String> versions = new ArrayList<>();
       try (var statement =
               connection.prepareStatement(
-                  "select count(*) from flyway_schema_history where version = '1' and success = true");
-          ResultSet versions = statement.executeQuery()) {
-        assertThat(versions.next()).isTrue();
-        assertThat(versions.getInt(1)).isEqualTo(1);
+                  "select version from flyway_schema_history where success = true order by installed_rank");
+          ResultSet result = statement.executeQuery()) {
+        while (result.next()) {
+          versions.add(result.getString(1));
+        }
       }
+      assertThat(versions).containsExactly("1", "2", "3");
       List<String> tables = new ArrayList<>();
       try (ResultSet result =
           connection.getMetaData().getTables(null, "public", "%", new String[] {"TABLE"})) {
@@ -46,7 +49,8 @@ class ApiFoundationTest {
           tables.add(result.getString("TABLE_NAME"));
         }
       }
-      assertThat(tables).containsExactly("flyway_schema_history");
+      assertThat(tables)
+          .containsExactlyInAnyOrder("flyway_schema_history", "identity_tenant", "event_publication");
     }
   }
 
