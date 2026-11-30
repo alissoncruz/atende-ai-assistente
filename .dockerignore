@@ -1,0 +1,14 @@
+.git
+.github
+.cursor
+.idea
+.vscode
+**/.DS_Store
+**/*.iml
+**/target
+.env
+.env.*
+docs
+plans
+**/*.md
+**/src/test
